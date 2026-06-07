@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Prueba Diagnóstica | Matemática Básica</title>
+    
+    <!-- MathJax opcional para notación matemática básica -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <!-- html2pdf para generación de PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #1a3e2f;
+            --secondary: #2c7a4d;
+            --accent: #38a169;
+            --bg: #e6f4ea;
+            --text: #2d3748;
+            --white: #ffffff;
+            --danger: #c53030;
+            --timer-bg: #1e2a3a;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+        }
+
+        #app-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            background: var(--white);
+            padding: 35px 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            max-width: 680px;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2, h3 {
+            color: var(--primary);
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 1.7rem;
+            border-bottom: 3px solid var(--accent);
+            display: inline-block;
+            width: auto;
+            margin: 0 auto 15px auto;
+            padding-bottom: 8px;
+        }
+
+        .timer-header {
+            background: var(--timer-bg);
+            color: white;
+            text-align: center;
+            padding: 10px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+            font-family: monospace;
+        }
+
+        .timer-warning {
+            background-color: #c53030;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #cbd5e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(56, 161, 105, 0.2);
+        }
+
+        button {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1rem;
+            width: 100%;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+        }
+
+        button:hover {
+            background: var(--primary);
+            transform: scale(0.98);
+        }
+
+        .concept-box, .situation-box {
+            padding: 14px 18px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .concept-box {
+            background: #eef2ff;
+            border-left: 5px solid var(--accent);
+        }
+
+        .situation-box {
+            background: #fff7ed;
+            border-left: 5px solid #f97316;
+        }
+
+        .question-box {
+            font-weight: 800;
+            font-size: 1.1rem;
+            margin: 18px 0 15px;
+            background: #f1f5f9;
+            padding: 12px;
+            border-radius: 12px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f8fafc;
+            padding: 10px 16px;
+            border-radius: 40px;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-label:hover {
+            background: #e9f5eb;
+            border-color: var(--accent);
+        }
+
+        input[type="radio"] {
+            transform: scale(1.2);
+        }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.85rem;
+            text-align: center;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .btn-manual {
+            background: #2b6cb0;
+            margin-top: 15px;
+        }
+
+        .final-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .final-buttons button {
+            flex: 1;
+        }
+
+        /* estilo para PDF */
+        #pdf-content {
+            display: none;
+            background: white;
+            padding: 25px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .pdf-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .pdf-item {
+            margin-bottom: 22px;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 12px;
+            page-break-inside: avoid;
+        }
+
+        .correct-answer { color: #2c7a4d; font-weight: bold; }
+        .incorrect-answer { color: #c53030; font-weight: bold; }
+
+        @media (max-width: 550px) {
+            .container { padding: 20px; }
+            .timer-header { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-wrapper">
+    <div class="container">
+        <!-- Pantalla bloqueada por localStorage -->
+        <div id="screen-blocked" class="screen">
+            <h2>🔒 Acceso Denegado</h2>
+            <p class="text-center" style="text-align:center">Ya has completado la Prueba Diagnóstica de Matemática Básica.<br>Tus respuestas han sido registradas.</p>
+        </div>
+
+        <!-- Pantalla de autenticación / registro -->
+        <div id="screen-auth" class="screen active">
+            <h2>📐 Diagnóstico Matemática Básica</h2>
+            <h3>Competencias esenciales</h3>
+            <br>
+            <div class="form-group">
+                <label>Nombre completo:</label>
+                <input type="text" id="studentName" placeholder="Ej. Camila Rojas">
+            </div>
+            <div class="form-group">
+                <label>Número de Registro / Carnet:</label>
+                <input type="text" id="studentReg" placeholder="Ej. 2025-010123">
+            </div>
+            <button onclick="startInstructions()">▶ Ingresar a la prueba</button>
+            <p id="auth-error" class="error-msg">⚠️ Ambos campos son obligatorios.</p>
+        </div>
+
+        <!-- Pantalla de instrucciones -->
+        <div id="screen-instructions" class="screen">
+            <h2>📘 Instrucciones</h2>
+            <p style="margin:15px 0; text-align:center">La prueba consta de 10 preguntas de opción múltiple sobre matemática básica (operaciones, fracciones, porcentajes, álgebra, geometría, etc.)</p>
+            <p style="margin:10px 0; text-align:center"><strong>⏱️ Tiempo límite: 15 minutos</strong><br>El temporizador comenzará al iniciar. Al agotarse el tiempo, la prueba se finalizará automáticamente y se generará un PDF con tus resultados.</p>
+            <p style="margin:10px 0; text-align:center">Lee con atención cada concepto y la situación planteada.</p>
+            <button onclick="startQuiz()">🎯 Comenzar prueba</button>
+        </div>
+
+        <!-- Pantalla del examen con temporizador -->
+        <div id="screen-quiz" class="screen">
+            <div class="timer-header" id="timerDisplay">⏱️ 15:00</div>
+            <h2 id="q-title"></h2>
+            <div class="concept-box" id="q-concept"></div>
+            <div class="situation-box" id="q-situation"></div>
+            <div class="question-box" id="q-question"></div>
+            <div class="options" id="q-options"></div>
+            <p id="quiz-error" class="error-msg">❌ Selecciona una opción para continuar.</p>
+            <button id="btn-next" onclick="nextQuestion()">Siguiente Pregunta ➡️</button>
+        </div>
+
+        <!-- Pantalla final (resultados y PDF) -->
+        <div id="screen-final" class="screen">
+            <h2>✅ Prueba Finalizada</h2>
+            <p class="text-center" style="text-align:center; margin: 10px 0;">Has completado el diagnóstico de Matemática Básica.</p>
+            <div id="finalMessage"></div>
+            <div class="final-buttons">
+                <button id="downloadPdfBtn" onclick="manualDownloadPDF()">📄 Descargar PDF</button>
+            </div>
+            <p style="font-size: 0.8rem; text-align:center; margin-top: 20px;">Si la descarga no inicia automáticamente, usa el botón superior.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Contenedor oculto para generar PDF -->
+<div id="pdf-content"></div>
+
+<script>
+    // ---------------------- PREGUNTAS MATEMÁTICA BÁSICA -------------------------
+    const quizData = [
+        {
+            title: "Ítem 1 | Números enteros",
+            concept: "Suma y resta combinada de números enteros. Regla: signos iguales se suman, signos diferentes se restan y se coloca el signo del mayor.",
+            situation: "Calcula la siguiente operación: -7 + 5 - 3 + 10",
+            question: "¿Cuál es el resultado correcto?",
+            options: ["a) 5", "b) -5", "c) 15", "d) 7"],
+            correct: 0   // a) 5
+        },
+        {
+            title: "Ítem 2 | Fracciones",
+            concept: "Suma de fracciones con distinto denominador: se busca común denominador (mcm).",
+            situation: "Un estudiante come 1/4 de una pizza y luego 1/2 de la misma pizza.",
+            question: "¿Qué fracción total de pizza ha comido?",
+            options: ["a) 3/4", "b) 2/6", "c) 1/8", "d) 1/3"],
+            correct: 0   // 3/4
+        },
+        {
+            title: "Ítem 3 | Porcentajes",
+            concept: "Porcentaje: relación parte - entero. Para calcular el porcentaje de una cantidad, se multiplica la cantidad por el porcentaje y se divide entre 100.",
+            situation: "En una tienda, un artículo cuesta $80 y tiene un descuento del 25%.",
+            question: "¿Cuál es el precio final después del descuento?",
+            options: ["a) $60", "b) $55", "c) $20", "d) $75"],
+            correct: 0   // 60
+        },
+        {
+            title: "Ítem 4 | Ecuaciones lineales",
+            concept: "Resolver una ecuación simple: despejar la incógnita realizando operaciones inversas.",
+            situation: "Resuelve la ecuación: 3x + 5 = 20",
+            question: "¿Cuál es el valor de x?",
+            options: ["a) 5", "b) 8.33", "c) 15", "d) 3"],
+            correct: 0   // x=5
+        },
+        {
+            title: "Ítem 5 | Regla de tres simple",
+            concept: "La regla de tres permite hallar un valor proporcional cuando dos magnitudes guardan relación directa.",
+            situation: "Si 5 libros cuestan $125, ¿cuánto costarán 8 libros del mismo tipo?",
+            question: "Selecciona el precio correcto.",
+            options: ["a) $200", "b) $180", "c) $250", "d) $150"],
+            correct: 0   // 200
+        },
+        {
+            title: "Ítem 6 | Área de figuras planas",
+            concept: "El área de un rectángulo se calcula como base × altura.",
+            situation: "Un terreno rectangular mide 12 metros de largo y 7 metros de ancho.",
+            question: "¿Cuál es su área en metros cuadrados?",
+            options: ["a) 84 m²", "b) 38 m²", "c) 72 m²", "d) 96 m²"],
+            correct: 0   // 84
+        },
+        {
+            title: "Ítem 7 | Promedio (media aritmética)",
+            concept: "El promedio se obtiene sumando todos los datos y dividiendo entre la cantidad de datos.",
+            situation: "Las calificaciones de un estudiante en 4 exámenes son: 70, 85, 90, 75.",
+            question: "¿Cuál es su nota promedio?",
+            options: ["a) 80", "b) 82", "c) 78", "d) 85"],
+            correct: 0   // 80
+        },
+        {
+            title: "Ítem 8 | Potenciación",
+            concept: "Una potencia indica multiplicar la base por sí misma tantas veces como indique el exponente.",
+            situation: "Calcula el valor de 2⁵",
+            question: "¿Cuál es el resultado de 2 elevado a la quinta potencia?",
+            options: ["a) 32", "b) 16", "c) 25", "d) 10"],
+            correct: 0   // 32
+        },
+        {
+            title: "Ítem 9 | Jerarquía de operaciones",
+            concept: "Orden de operaciones: primero paréntesis, luego potencias/raíces, multiplicación/división, finalmente suma/resta (PEMDAS).",
+            situation: "Resuelve: 8 + 2 × (6 - 4)",
+            question: "¿Qué resultado se obtiene?",
+            options: ["a) 12", "b) 20", "c) 14", "d) 10"],
+            correct: 0   // 12
+        },
+        {
+            title: "Ítem 10 | Razones y proporciones",
+            concept: "Una razón compara dos cantidades. Dos razones son proporcionales si sus productos cruzados son iguales.",
+            situation: "La razón entre la edad de Ana y Luis es 3:4. Si Ana tiene 24 años.",
+            question: "¿Cuántos años tiene Luis?",
+            options: ["a) 32 años", "b) 28 años", "c) 36 años", "d) 24 años"],
+            correct: 0   // 32
+        }
+    ];
+
+    // Variables globales
+    let currentQIndex = 0;
+    let studentData = { name: '', reg: '' };
+    let userAnswers = [];       // almacena índice seleccionado (0..opciones-1) o -1 si no respondió
+    let timerInterval = null;
+    let timeLeft = 900;         // 15 minutos = 900 segundos
+    let quizActive = false;
+    let examFinished = false;    // evita múltiples finalizaciones
+    const KEY_STORAGE = 'matematicas_basica_diagnostico_completed';
+
+    // Bloquear si ya completó
+    window.onload = function() {
+        if (localStorage.getItem(KEY_STORAGE) === 'true') {
+            showScreen('screen-blocked');
+        }
+    };
+
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function startInstructions() {
+        const name = document.getElementById('studentName').value.trim();
+        const reg = document.getElementById('studentReg').value.trim();
+        if (!name || !reg) {
+            document.getElementById('auth-error').style.display = 'block';
+            return;
+        }
+        studentData.name = name;
+        studentData.reg = reg;
+        document.getElementById('auth-error').style.display = 'none';
+        showScreen('screen-instructions');
+    }
+
+    // Inicializar prueba, resetear respuestas y temporizador
+    function startQuiz() {
+        if (examFinished) return;
+        // Resetear estado
+        currentQIndex = 0;
+        userAnswers = new Array(quizData.length).fill(undefined);
+        timeLeft = 900;
+        quizActive = true;
+        examFinished = false;
+        if (timerInterval) clearInterval(timerInterval);
+        
+        // Mostrar pantalla quiz
+        showScreen('screen-quiz');
+        updateTimerDisplay();
+        startTimer();
+        loadQuestion();
+    }
+
+    function updateTimerDisplay() {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        const timerDiv = document.getElementById('timerDisplay');
+        timerDiv.innerText = `⏱️ ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        if (timeLeft <= 60) {
+            timerDiv.classList.add('timer-warning');
+        } else {
+            timerDiv.classList.remove('timer-warning');
+        }
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            if (!quizActive) return;
+            if (timeLeft <= 0) {
+                // TIEMPO AGOTADO -> finalizar automáticamente
+                clearInterval(timerInterval);
+                timerInterval = null;
+                if (!examFinished) {
+                    forceFinishDueToTime();
+                }
+            } else {
+                timeLeft--;
+                updateTimerDisplay();
+            }
+        }, 1000);
+    }
+
+    // Forzar finalización cuando el tiempo expira (capturar respuestas faltantes)
+    function forceFinishDueToTime() {
+        if (examFinished) return;
+        quizActive = false;
+        examFinished = true;
+        
+        // 1. Guardar respuesta de la pregunta actual si hay una seleccionada y aún no se guardó
+        const selectedRadio = document.querySelector('input[name="option"]:checked');
+        if (selectedRadio && userAnswers[currentQIndex] === undefined) {
+            userAnswers[currentQIndex] = parseInt(selectedRadio.value);
+        } else if (userAnswers[currentQIndex] === undefined) {
+            userAnswers[currentQIndex] = -1;   // sin responder
+        }
+        
+        // 2. Para las preguntas que aún no se han mostrado (índices > currentQIndex) asignar -1
+        for (let i = 0; i < quizData.length; i++) {
+            if (userAnswers[i] === undefined) userAnswers[i] = -1;
+        }
+        
+        // Finalizar y mostrar PDF
+        finishQuizAndGenerate(true);
+    }
+
+    function loadQuestion() {
+        if (!quizActive && !examFinished) return;
+        const q = quizData[currentQIndex];
+        document.getElementById('q-title').innerHTML = q.title;
+        document.getElementById('q-concept').innerHTML = `<strong>📖 Concepto:</strong> ${q.concept}`;
+        document.getElementById('q-situation').innerHTML = `<strong>📌 Situación:</strong> ${q.situation}`;
+        document.getElementById('q-question').innerHTML = `<strong>❓ Pregunta:</strong> ${q.question}`;
+        
+        const optionsContainer = document.getElementById('q-options');
+        optionsContainer.innerHTML = '';
+        
+        q.options.forEach((opt, idx) => {
+            const label = document.createElement('label');
+            label.className = 'option-label';
+            label.innerHTML = `
+                <input type="radio" name="option" value="${idx}">
+                <span>${opt}</span>
+            `;
+            label.onclick = function(e) {
+                const radio = this.querySelector('input[type="radio"]');
+                radio.checked = true;
+            };
+            optionsContainer.appendChild(label);
+        });
+        
+        const nextBtn = document.getElementById('btn-next');
+        if (currentQIndex === quizData.length - 1) {
+            nextBtn.innerText = "✅ Finalizar Prueba";
+        } else {
+            nextBtn.innerText = "Siguiente Pregunta ➡️";
+        }
+        
+        document.getElementById('quiz-error').style.display = 'none';
+        
+        if (window.MathJax) MathJax.typesetPromise();
+    }
+    
+    function nextQuestion() {
+        if (!quizActive || examFinished) return;
+        const selected = document.querySelector('input[name="option"]:checked');
+        if (selected === null) {
+            document.getElementById('quiz-error').style.display = 'block';
+            return;
+        }
+        // guardar respuesta actual
+        userAnswers[currentQIndex] = parseInt(selected.value);
+        
+        // si es la última pregunta
+        if (currentQIndex === quizData.length - 1) {
+            // Verificar que todas las respuestas tengan al menos algún valor (todas deben estar llenas)
+            for (let i = 0; i < userAnswers.length; i++) {
+                if (userAnswers[i] === undefined) userAnswers[i] = -1;
+            }
+            finishQuizAndGenerate(false);
+            return;
+        }
+        
+        // Avanzar
+        currentQIndex++;
+        loadQuestion();
+        // Limpiar selección visual pero no necesario porque se resetea el DOM
+    }
+    
+    // Función central que calcula nota, muestra pantalla final, genera PDF automático
+    function finishQuizAndGenerate(isTimeout) {
+        if (examFinished && !isTimeout) return;
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        quizActive = false;
+        examFinished = true;
+        // Guardar en localStorage para evitar reingreso
+        localStorage.setItem(KEY_STORAGE, 'true');
+        
+        // Asegurar que todas las respuestas tengan valor (por si quedó algún undefined)
+        for (let i = 0; i < userAnswers.length; i++) {
+            if (userAnswers[i] === undefined) userAnswers[i] = -1;
+        }
+        
+        // Generar contenido para mostrar en pantalla final un resumen rápido (opcional)
+        let correctCount = 0;
+        for (let i = 0; i < quizData.length; i++) {
+            if (userAnswers[i] === quizData[i].correct) correctCount++;
+        }
+        let notaFinal = correctCount;  // sobre 10
+        let obs = "";
+        if (correctCount >= 9) obs = "🎉 Dominio excelente de matemática básica.";
+        else if (correctCount >= 7) obs = "👍 Buen nivel, afianza conceptos puntuales.";
+        else if (correctCount >= 5) obs = "📚 Requiere repasar fundamentos: fracciones, porcentajes, ecuaciones.";
+        else obs = "⚠️ Necesita estudio intensivo nivelatorio.";
+        
+        const finalMsgDiv = document.getElementById('finalMessage');
+        finalMsgDiv.innerHTML = `
+            <div style="background:#edf7ef; border-radius:16px; padding:15px; text-align:center;">
+                <p><strong>✅ Respuestas correctas:</strong> ${correctCount} / ${quizData.length}</p>
+                <p><strong>🎯 Puntaje obtenido:</strong> ${notaFinal} / 10 puntos</p>
+                <p><strong>📌 Observación:</strong> ${obs}</p>
+                <p><small>Generando documento PDF automáticamente...</small></p>
+            </div>
+        `;
+        
+        showScreen('screen-final');
+        
+        // Generar PDF automáticamente
+        generateAndDownloadPDF();
+    }
+    
+    // Función para generar PDF (tanto automática como manual)
+    function generateAndDownloadPDF() {
+        let correctCount = 0;
+        for (let i = 0; i < quizData.length; i++) {
+            if (userAnswers[i] === quizData[i].correct) correctCount++;
+        }
+        let notaFinal = correctCount;
+        let observacion = "";
+        if (correctCount >= 9) observacion = "Excelente dominio de conceptos matemáticos básicos.";
+        else if (correctCount >= 7) observacion = "Buen nivel, reforzar algunos temas puntuales.";
+        else if (correctCount >= 5) observacion = "Se recomienda repasar fracciones, porcentajes y ecuaciones simples.";
+        else observacion = "Nivel inicial bajo: requiere nivelación intensiva.";
+        
+        let htmlContent = `
+            <div class="pdf-header">
+                <h2>📐 Prueba Diagnóstica - Matemática Básica</h2>
+                <p><strong>Estudiante:</strong> ${escapeHtml(studentData.name)} | <strong>Registro:</strong> ${escapeHtml(studentData.reg)}</p>
+                <p><strong>Fecha:</strong> ${new Date().toLocaleDateString()}</p>
+                <hr>
+            </div>
+        `;
+        
+        for (let i = 0; i < quizData.length; i++) {
+            const q = quizData[i];
+            const userChoice = userAnswers[i];
+            const isCorrect = (userChoice === q.correct);
+            let respuestaTexto = "";
+            if (userChoice === -1 || userChoice === undefined) {
+                respuestaTexto = "❌ Sin responder";
+            } else {
+                respuestaTexto = q.options[userChoice];
+            }
+            
+            htmlContent += `
+                <div class="pdf-item">
+                    <h4>${q.title}</h4>
+                    <p><strong>Concepto:</strong> ${q.concept}</p>
+                    <p><strong>Situación:</strong> ${q.situation}</p>
+                    <p><strong>Pregunta:</strong> ${q.question}</p>
+                    <p><strong>Tu respuesta:</strong> <span class="${isCorrect ? 'correct-answer' : 'incorrect-answer'}">${respuestaTexto}</span></p>
+                    ${!isCorrect && userChoice !== -1 ? `<p><strong>✅ Correcta:</strong> ${q.options[q.correct]}</p>` : ''}
+                    ${userChoice === -1 ? `<p><strong>✅ Respuesta correcta era:</strong> ${q.options[q.correct]}</p>` : ''}
+                </div>
+            `;
+        }
+        
+        htmlContent += `
+            <div style="margin-top: 35px; background:#f2f9f2; padding:20px; border-radius: 16px; text-align:center;">
+                <h3>📊 Resumen final</h3>
+                <p><strong>Aciertos:</strong> ${correctCount} de ${quizData.length}</p>
+                <p><strong>Nota final (base 10):</strong> ${notaFinal} / 10</p>
+                <p><strong>🔍 Observación:</strong> ${observacion}</p>
+                <p style="margin-top:20px; font-style:italic;">“Las matemáticas son el alfabeto con el cual Dios ha escrito el universo” — Galileo Galilei</p>
+            </div>
+        `;
+        
+        const pdfContainer = document.getElementById('pdf-content');
+        const appWrapper = document.getElementById('app-wrapper');
+        
+        pdfContainer.innerHTML = htmlContent;
+        appWrapper.style.display = 'none';
+        pdfContainer.style.display = 'block';
+        
+        // Forzar reflow y renderizado de MathJax si existe
+        if (window.MathJax) {
+            MathJax.typesetPromise([pdfContainer]).then(() => {
+                ejecutarDescargaPDF(pdfContainer, appWrapper);
+            }).catch(() => ejecutarDescargaPDF(pdfContainer, appWrapper));
+        } else {
+            ejecutarDescargaPDF(pdfContainer, appWrapper);
+        }
+    }
+    
+    function ejecutarDescargaPDF(pdfContainer, appWrapper) {
+        const opt = {
+            margin:        [12, 12, 12, 12],
+            filename:      `Diagnostico_Matematicas_${studentData.name.replace(/\s+/g, '_')}.pdf`,
+            image:         { type: 'jpeg', quality: 0.98 },
+            html2canvas:   { scale: 2, useCORS: true, logging: false },
+            jsPDF:         { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        
+        html2pdf().set(opt).from(pdfContainer).save().then(() => {
+            // restauramos vista
+            pdfContainer.style.display = 'none';
+            appWrapper.style.display = 'flex';
+            // mostrar mensaje de éxito en final (opcional)
+            const btnManual = document.getElementById('downloadPdfBtn');
+            if (btnManual) btnManual.innerText = "📄 PDF listo (descarga automática)";
+            setTimeout(() => {
+                if(btnManual) btnManual.innerText = "📄 Descargar PDF nuevamente";
+            }, 3000);
+        }).catch(err => {
+            console.warn("Auto descarga falló, pero hay botón manual", err);
+            pdfContainer.style.display = 'none';
+            appWrapper.style.display = 'flex';
+            // habilitar mensaje en consola
+            const finalDiv = document.getElementById('finalMessage');
+            if(finalDiv) {
+                const msgSpan = document.createElement('small');
+                msgSpan.style.color = '#c53030';
+                msgSpan.innerText = "⚠️ La descarga automática no se completó, usa el botón 'Descargar PDF'.";
+                finalDiv.appendChild(msgSpan);
+            }
+        });
+    }
+    
+    // Descarga manual invocada por botón
+    function manualDownloadPDF() {
+        if (!examFinished) return;
+        // regenerar PDF manualmente
+        const appWrapper = document.getElementById('app-wrapper');
+        const pdfContainer = document.getElementById('pdf-content');
+        // Reconstruir el contenido fresco para que coincida con respuestas actuales
+        generateAndDownloadPDF(); // esta función maneja la creación y descarga
+        // Nota: la función generateAndDownloadPDF oculta temporalmente wrapper, descarga y restaura.
+        // Se puede llamar sin problemas.
+    }
+    
+    function escapeHtml(str) {
+        if(!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    // Exponer funciones globales para botones
+    window.startInstructions = startInstructions;
+    window.startQuiz = startQuiz;
+    window.nextQuestion = nextQuestion;
+    window.manualDownloadPDF = manualDownloadPDF;
+    
+    // Limpieza inicial
+    if (!localStorage.getItem(KEY_STORAGE)) {
+        // nada
+    }
+</script>
+</body>
+</html>
